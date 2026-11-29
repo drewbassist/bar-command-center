@@ -3856,6 +3856,14 @@ function openChecklistEssayGuide(key, caption) {
         'historical-essay-2003-july-q4-b': 'study-guides/july-2003-torts-q4.html',
         'essay-model-archive-2003-july-q4-a': 'study-guides/july-2003-torts-q4.html',
         'essay-model-archive-2003-july-q4-b': 'study-guides/july-2003-torts-q4.html',
+        'historical-essay-2005-february-q2-a': 'study-guides/february-2005-contracts-q2.html',
+        'historical-essay-2005-february-q2-b': 'study-guides/february-2005-contracts-q2.html',
+        'essay-model-archive-2005-february-q2-a': 'study-guides/february-2005-contracts-q2.html',
+        'essay-model-archive-2005-february-q2-b': 'study-guides/february-2005-contracts-q2.html',
+        'historical-essay-1995-july-q3-a': 'study-guides/july-1995-torts-q3.html',
+        'historical-essay-1995-july-q3-b': 'study-guides/july-1995-torts-q3.html',
+        'essay-model-archive-1995-july-q3-a': 'study-guides/july-1995-torts-q3.html',
+        'essay-model-archive-1995-july-q3-b': 'study-guides/july-1995-torts-q3.html',
         'historical-essay-1985-july-q2-a': 'study-guides/july-1985-constitutional-law-q2.html',
         'historical-essay-1985-july-q2-b': 'study-guides/july-1985-constitutional-law-q2.html',
         'essay-model-archive-1985-july-q2-a': 'study-guides/july-1985-constitutional-law-q2.html',
@@ -4107,6 +4115,8 @@ function refreshBasickLinkedChecks() {
 // Basick guide links are derived from the essay's actual date/question, not its grid position.
 // Only link to guide files confirmed present in this repository.
 const BASICK_GUIDE_PATHS = Object.freeze({
+  "2005-february-q2": "study-guides/february-2005-contracts-q2.html",
+  "1995-july-q3": "study-guides/july-1995-torts-q3.html",
   "1985-july-q2": "study-guides/july-1985-constitutional-law-q2.html",
   "1996-february-q5": "study-guides/february-1996-criminal-law-q5.html",
   "1993-february-q3": "study-guides/february-1993-evidence-q3.html",
