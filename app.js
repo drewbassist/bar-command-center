@@ -3822,6 +3822,11 @@ function renderManualModelEssays() {
 }
 function openChecklistEssayGuide(key, caption) {
     const guidePaths = {
+        'historical-essay-1992-february-q5-a': 'study-guides/february-1992-civil-procedure-q5.html',
+        'historical-essay-1992-february-q5-b': 'study-guides/february-1992-civil-procedure-q5.html',
+        'essay-model-archive-1992-february-q5-a': 'study-guides/february-1992-civil-procedure-q5.html',
+        'essay-model-archive-1992-february-q5-b': 'study-guides/february-1992-civil-procedure-q5.html',
+
         'historical-essay-2009-july-q3-a': 'study-guides/july-2009-evidence-q3.html',
         'historical-essay-2009-july-q3-b': 'study-guides/july-2009-evidence-q3.html',
         'essay-model-archive-2009-july-q3-a': 'study-guides/july-2009-evidence-q3.html',
@@ -4133,6 +4138,7 @@ function refreshBasickLinkedChecks() {
 // Basick guide links are derived from the essay's actual date/question, not its grid position.
 // Only link to guide files confirmed present in this repository.
 const BASICK_GUIDE_PATHS = Object.freeze({
+  "1992-february-q5": "study-guides/february-1992-civil-procedure-q5.html",
   "1994-february-q3": "study-guides/february-1994-real-property-q3.html",
   "2000-february-q2": "study-guides/february-2000-remedies-q2.html",
   "2009-july-q3": "study-guides/july-2009-evidence-q3.html",
