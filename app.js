@@ -553,7 +553,7 @@ function setupNavigation() {
   const views = document.querySelectorAll(".bcc-view");
 
   // Keep all existing data and pages intact; display only the two study tabs.
-  const visibleViews = new Set(["essay-grid", "mcqs", "civil-procedure", "daily-training", "essay-workflow-guide"]);
+  const visibleViews = new Set(["essay-grid", "mcqs", "civil-procedure", "daily-training", "essay-workflow-guide", "curriculum"]);
   buttons.forEach((button) => {
     button.style.display = visibleViews.has(button.dataset.view) ? "" : "none";
   });
@@ -573,6 +573,7 @@ function setupNavigation() {
 
     setUserLocalItem("bcc_active_view", viewId);
     if (viewId === "daily-training") window.renderDailyTraining?.();
+    if (viewId === "curriculum") window.renderCurriculum?.();
   };
 
   buttons.forEach((button) => {
