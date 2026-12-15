@@ -3832,6 +3832,10 @@ function openChecklistEssayGuide(key, caption) {
         'historical-essay-2009-july-q3-b': 'study-guides/july-2009-evidence-q3.html',
         'essay-model-archive-2009-july-q3-a': 'study-guides/july-2009-evidence-q3.html',
         'essay-model-archive-2009-july-q3-b': 'study-guides/july-2009-evidence-q3.html',
+        'historical-essay-2011-july-q4-a': 'study-guides/july-2011-professional-responsibility-q4.html',
+        'historical-essay-2011-july-q4-b': 'study-guides/july-2011-professional-responsibility-q4.html',
+        'essay-model-archive-2011-july-q4-a': 'study-guides/july-2011-professional-responsibility-q4.html',
+        'essay-model-archive-2011-july-q4-b': 'study-guides/july-2011-professional-responsibility-q4.html',
         'historical-essay-2000-february-q2-a': 'study-guides/february-2000-remedies-q2.html',
         'historical-essay-2000-february-q2-b': 'study-guides/february-2000-remedies-q2.html',
         'essay-model-archive-2000-february-q2-a': 'study-guides/february-2000-remedies-q2.html',
@@ -4160,6 +4164,7 @@ const BASICK_GUIDE_PATHS = Object.freeze({
   "2011-july-q3": "study-guides/july-2011-contracts-q3.html",
   "2005-july-q2": "study-guides/july-2005-real-property-q2.html",
   "2008-february-q5": "study-guides/february-2008-community-property-q5.html",
+  "2011-july-q4": "study-guides/july-2011-professional-responsibility-q4.html",
   "2006-july-q5": "study-guides/july-2006-professional-responsibility-q5.html",
   "2003-july-q4": "study-guides/july-2003-torts-q4.html",
   "2001-july-q4": "study-guides/july-2001-constitutional-law-q4.html"
