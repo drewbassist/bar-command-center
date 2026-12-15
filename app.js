@@ -549,6 +549,10 @@ function formatDateTime(value) {
 }
 
 function setupNavigation() {
+  // Mute legacy training UI without deleting its records or controls.
+  const legacyTraining = document.getElementById("struggle-training");
+  if (legacyTraining) legacyTraining.style.setProperty("display", "none", "important");
+
   const buttons = document.querySelectorAll(".bcc-nav-button");
   const views = document.querySelectorAll(".bcc-view");
 
