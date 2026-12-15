@@ -488,7 +488,7 @@ async function openSignedInApp(user) {
   refreshBarMcqChecklistForCurrentUser();
   await loadCloudData();
   renderAll();
-  window.activateBccView?.("daily-training");
+  window.activateBccView?.(getUserLocalItem("bcc_active_view") || "daily-training");
 }
 
 function showSignedInState() {
@@ -4246,6 +4246,7 @@ function renderBasickTracker() {
         guideSlot.appendChild(guide);
       }
       stack.append(dateEl,pair,guideSlot);
+      if (guidePath) { stack.style.gridTemplateRows="15px 17px 17px auto"; window.barosEssaySRButton?.(stack,subject,date,BASICK_QUESTIONS[si][ei]); }
       cell.appendChild(stack);
       tr.appendChild(cell);
     });
