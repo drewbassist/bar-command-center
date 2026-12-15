@@ -582,7 +582,8 @@ function setupNavigation() {
     });
   });
 
-  window.activateBccView("daily-training");
+  const savedView = getUserLocalItem("bcc_active_view");
+  window.activateBccView(visibleViews.has(savedView) && document.getElementById(savedView) ? savedView : "daily-training");
 }
 
 function setupViewJumpButtons() {
