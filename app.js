@@ -349,6 +349,7 @@ async function loadCloudData() {
   if (data?.data) {
     applyCompleteBarOSData(data.data);
     window.barosActivateJuly2000?.();
+    window.barosActivateFeb2005?.();
     saveLocalData();
     setCloudStatus(
       data.updated_at
@@ -3829,6 +3830,10 @@ function renderManualModelEssays() {
 }
 function openChecklistEssayGuide(key, caption) {
     const guidePaths = {
+        'historical-essay-2005-february-q1-a': 'study-guides/february-2005-constitutional-law-q1.html',
+        'historical-essay-2005-february-q1-b': 'study-guides/february-2005-constitutional-law-q1.html',
+        'essay-model-archive-2005-february-q1-a': 'study-guides/february-2005-constitutional-law-q1.html',
+        'essay-model-archive-2005-february-q1-b': 'study-guides/february-2005-constitutional-law-q1.html',
         'historical-essay-2000-july-q3-a': 'study-guides/july-2000-wills-trusts-q3.html',
         'historical-essay-2000-july-q3-b': 'study-guides/july-2000-wills-trusts-q3.html',
         'essay-model-archive-2000-july-q3-a': 'study-guides/july-2000-wills-trusts-q3.html',
@@ -4179,6 +4184,7 @@ const BASICK_GUIDE_PATHS = Object.freeze({
   "2011-july-q3": "study-guides/july-2011-contracts-q3.html",
   "2005-july-q2": "study-guides/july-2005-real-property-q2.html",
   "2008-february-q5": "study-guides/february-2008-community-property-q5.html",
+  "2005-february-q1": "study-guides/february-2005-constitutional-law-q1.html",
   "2000-july-q3": "study-guides/july-2000-wills-trusts-q3.html",
   "2001-february-q1": "study-guides/february-2001-community-property-q1.html",
   "2011-july-q4": "study-guides/july-2011-professional-responsibility-q4.html",
