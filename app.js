@@ -350,6 +350,7 @@ async function loadCloudData() {
     applyCompleteBarOSData(data.data);
     window.barosActivateJuly2000?.();
     window.barosActivateFeb2005?.();
+    window.barosActivateFeb1996?.();
     saveLocalData();
     setCloudStatus(
       data.updated_at
@@ -360,6 +361,7 @@ async function loadCloudData() {
     return;
   }
 
+  window.barosActivateFeb1996?.();
   await saveCloudData();
 }
 
@@ -3830,6 +3832,10 @@ function renderManualModelEssays() {
 }
 function openChecklistEssayGuide(key, caption) {
     const guidePaths = {
+        'historical-essay-1996-february-q1-a': 'study-guides/february-1996-contracts-q1.html',
+        'historical-essay-1996-february-q1-b': 'study-guides/february-1996-contracts-q1.html',
+        'essay-model-archive-1996-february-q1-a': 'study-guides/february-1996-contracts-q1.html',
+        'essay-model-archive-1996-february-q1-b': 'study-guides/february-1996-contracts-q1.html',
         'historical-essay-2005-february-q1-a': 'study-guides/february-2005-constitutional-law-q1.html',
         'historical-essay-2005-february-q1-b': 'study-guides/february-2005-constitutional-law-q1.html',
         'essay-model-archive-2005-february-q1-a': 'study-guides/february-2005-constitutional-law-q1.html',
@@ -3934,7 +3940,7 @@ function openChecklistEssayGuide(key, caption) {
     document.getElementById('model-essay-guide-close').focus();
 }
 
-const AVAILABLE_ESSAY_GUIDE_KEYS = new Set(["historical-essay-2001-february-q1-a","historical-essay-2001-february-q1-b","essay-model-archive-2001-february-q1-a","essay-model-archive-2001-february-q1-b","historical-essay-1994-february-q3-a","historical-essay-1994-february-q3-b","essay-model-archive-1994-february-q3-a","essay-model-archive-1994-february-q3-b","historical-essay-2009-july-q3-a","historical-essay-2009-july-q3-b","essay-model-archive-2009-july-q3-a","essay-model-archive-2009-july-q3-b","historical-essay-2000-february-q2-a","historical-essay-2000-february-q2-b","essay-model-archive-2000-february-q2-a","essay-model-archive-2000-february-q2-b","essay-model-archive-2010-july-q4-a","essay-model-archive-2010-july-q4-b","historical-essay-2009-july-q6-a", "historical-essay-2009-july-q6-b", "essay-model-archive-2009-july-q6-a", "essay-model-archive-2009-july-q6-b", "historical-essay-1996-february-q5-a", "historical-essay-1996-february-q5-b", "essay-model-archive-1996-february-q5-a", "essay-model-archive-1996-february-q5-b", "historical-essay-2007-february-q4-a", "historical-essay-2007-february-q4-b", "essay-model-archive-2007-february-q4-a", "essay-model-archive-2007-february-q4-b", "essay-model-archive-2012-february-q1-a", "essay-model-archive-2012-february-q1-b", "essay-model-archive-2012-february-q2-a", "essay-model-archive-2012-february-q2-b", "essay-model-archive-1987-july-q2-a", "essay-model-archive-1987-july-q2-b", "essay-model-archive-2004-july-q3-a", "essay-model-archive-2004-july-q3-b", "historical-essay-1987-july-q2-a", "historical-essay-1987-july-q2-b", "historical-essay-2004-july-q3-a", "historical-essay-2004-july-q3-b", "essay-model-archive-2011-july-q3-a", "essay-model-archive-2011-july-q3-b", "historical-essay-2011-july-q3-a", "historical-essay-2011-july-q3-b", "historical-essay-2010-july-q4-a", "historical-essay-2010-july-q4-b", "historical-essay-2005-july-q2-a", "historical-essay-2005-july-q2-b", "essay-model-archive-2005-july-q2-a", "essay-model-archive-2005-july-q2-b", "historical-essay-2003-july-q4-a", "historical-essay-2003-july-q4-b", "essay-model-archive-2003-july-q4-a", "essay-model-archive-2003-july-q4-b", "historical-essay-2001-july-q4-a", "historical-essay-2001-july-q4-b", "essay-model-archive-2001-july-q4-a", "essay-model-archive-2001-july-q4-b"]);
+const AVAILABLE_ESSAY_GUIDE_KEYS = new Set(["historical-essay-1996-february-q1-a","historical-essay-1996-february-q1-b","essay-model-archive-1996-february-q1-a","essay-model-archive-1996-february-q1-b","historical-essay-2001-february-q1-a","historical-essay-2001-february-q1-b","essay-model-archive-2001-february-q1-a","essay-model-archive-2001-february-q1-b","historical-essay-1994-february-q3-a","historical-essay-1994-february-q3-b","essay-model-archive-1994-february-q3-a","essay-model-archive-1994-february-q3-b","historical-essay-2009-july-q3-a","historical-essay-2009-july-q3-b","essay-model-archive-2009-july-q3-a","essay-model-archive-2009-july-q3-b","historical-essay-2000-february-q2-a","historical-essay-2000-february-q2-b","essay-model-archive-2000-february-q2-a","essay-model-archive-2000-february-q2-b","essay-model-archive-2010-july-q4-a","essay-model-archive-2010-july-q4-b","historical-essay-2009-july-q6-a", "historical-essay-2009-july-q6-b", "essay-model-archive-2009-july-q6-a", "essay-model-archive-2009-july-q6-b", "historical-essay-1996-february-q5-a", "historical-essay-1996-february-q5-b", "essay-model-archive-1996-february-q5-a", "essay-model-archive-1996-february-q5-b", "historical-essay-2007-february-q4-a", "historical-essay-2007-february-q4-b", "essay-model-archive-2007-february-q4-a", "essay-model-archive-2007-february-q4-b", "essay-model-archive-2012-february-q1-a", "essay-model-archive-2012-february-q1-b", "essay-model-archive-2012-february-q2-a", "essay-model-archive-2012-february-q2-b", "essay-model-archive-1987-july-q2-a", "essay-model-archive-1987-july-q2-b", "essay-model-archive-2004-july-q3-a", "essay-model-archive-2004-july-q3-b", "historical-essay-1987-july-q2-a", "historical-essay-1987-july-q2-b", "historical-essay-2004-july-q3-a", "historical-essay-2004-july-q3-b", "essay-model-archive-2011-july-q3-a", "essay-model-archive-2011-july-q3-b", "historical-essay-2011-july-q3-a", "historical-essay-2011-july-q3-b", "historical-essay-2010-july-q4-a", "historical-essay-2010-july-q4-b", "historical-essay-2005-july-q2-a", "historical-essay-2005-july-q2-b", "essay-model-archive-2005-july-q2-a", "essay-model-archive-2005-july-q2-b", "historical-essay-2003-july-q4-a", "historical-essay-2003-july-q4-b", "essay-model-archive-2003-july-q4-a", "essay-model-archive-2003-july-q4-b", "historical-essay-2001-july-q4-a", "historical-essay-2001-july-q4-b", "essay-model-archive-2001-july-q4-a", "essay-model-archive-2001-july-q4-b"]);
 function markEssayGuideAvailable(button, key) {
   if (AVAILABLE_ESSAY_GUIDE_KEYS.has(key)) { button.classList.add("guide-available"); button.title = "Study guide available"; }
 }
@@ -4163,6 +4169,7 @@ function refreshBasickLinkedChecks() {
 // Basick guide links are derived from the essay's actual date/question, not its grid position.
 // Only link to guide files confirmed present in this repository.
 const BASICK_GUIDE_PATHS = Object.freeze({
+  "1996-february-q1": "study-guides/february-1996-contracts-q1.html",
   "1992-february-q5": "study-guides/february-1992-civil-procedure-q5.html",
   "1994-february-q3": "study-guides/february-1994-real-property-q3.html",
   "2000-february-q2": "study-guides/february-2000-remedies-q2.html",
