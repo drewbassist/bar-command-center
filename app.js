@@ -7,6 +7,8 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TGTjuqPmo8AOx_P2OpxnOw_NGT-1Z9l
 let supabaseClient = null;
 let dailyTraining = null;
 let basickAnswers = {};
+// Independent review progress; legacy answer/archive checks remain intact.
+let basickCycleChecks = {};
 let basickColumnRotation = {};
 let currentUser = null;
 let cloudSaveTimer = null;
@@ -137,6 +139,7 @@ async function loadData() {
   essayGrid = normalizeEssayGrid(loadLocalData("bcc_essay_grid", {}));
   dailyTraining = loadLocalData("bcc_daily_training", null);
   basickAnswers = loadLocalData("bcc_basick_answers", {});
+  basickCycleChecks = normalizeBasickCycleChecks(loadLocalData("bcc_basick_cycle_checks_18", {}));
   basickColumnRotation = loadLocalData("bcc_basick_column_rotation", {});
   barCycleRotation = normalizeBarCycleRotation(loadLocalData("bcc_bar_cycle_rotation", {}));
   modelEssayTitles = loadLocalData("bcc_model_essay_titles", {});
@@ -217,6 +220,7 @@ function saveLocalData() {
   setUserLocalItem("bcc_essay_grid", JSON.stringify(essayGrid));
   setUserLocalItem("bcc_daily_training", JSON.stringify(dailyTraining));
   setUserLocalItem("bcc_basick_answers", JSON.stringify(basickAnswers));
+  setUserLocalItem("bcc_basick_cycle_checks_18", JSON.stringify(basickCycleChecks));
   setUserLocalItem("bcc_basick_column_rotation", JSON.stringify(basickColumnRotation));
   setUserLocalItem("bcc_bar_cycle_rotation", JSON.stringify(barCycleRotation));
   setUserLocalItem("bcc_model_essay_titles", JSON.stringify(modelEssayTitles));
@@ -245,6 +249,7 @@ function getCompleteBarOSData() {
     essayGrid,
     dailyTraining,
     basickAnswers,
+    basickCycleChecks,
     basickColumnRotation,
     barCycleRotation,
     modelEssayTitles,
@@ -272,6 +277,7 @@ function applyCompleteBarOSData(data) {
   essayGrid = normalizeEssayGrid(data?.essayGrid);
   dailyTraining = data?.dailyTraining || dailyTraining;
   basickAnswers = data?.basickAnswers && typeof data.basickAnswers === "object" ? data.basickAnswers : {};
+  basickCycleChecks = mergeBasickCycleChecks(basickCycleChecks, data?.basickCycleChecks);
   basickColumnRotation = data?.basickColumnRotation && typeof data.basickColumnRotation === "object" ? data.basickColumnRotation : {};
   barCycleRotation = normalizeBarCycleRotation(data?.barCycleRotation);
   modelEssayTitles = data?.modelEssayTitles && typeof data.modelEssayTitles === "object" ? data.modelEssayTitles : {};
@@ -348,6 +354,10 @@ async function loadCloudData() {
 
   if (data?.data) {
     applyCompleteBarOSData(data.data);
+    const remoteCycles = normalizeBasickCycleChecks(data.data.basickCycleChecks);
+    const localCyclesAhead = Object.entries(basickCycleChecks).some(([key, entry]) =>
+      !remoteCycles[key] || remoteCycles[key].updatedAt < entry.updatedAt ||
+      remoteCycles[key].checked !== entry.checked);
     window.barosActivateJuly2000?.();
     window.barosActivateFeb2005?.();
     window.barosActivateFeb1996?.();
@@ -359,6 +369,7 @@ async function loadCloudData() {
         : "Cloud loaded",
       "saved"
     );
+    if (localCyclesAhead) scheduleCloudSave();
     return;
   }
 
@@ -1660,6 +1671,7 @@ function exportBackup() {
     essayGrid,
     dailyTraining,
     basickAnswers,
+    basickCycleChecks,
     basickColumnRotation,
     barCycleRotation,
     modelEssayTitles,
@@ -1711,6 +1723,9 @@ function importBackup(event) {
       essayGrid = normalizeEssayGrid(backup.essayGrid);
       if (backup.dailyTraining) dailyTraining = backup.dailyTraining;
       if (backup.basickAnswers && typeof backup.basickAnswers === "object") basickAnswers = backup.basickAnswers;
+      if (backup.basickCycleChecks && typeof backup.basickCycleChecks === "object") {
+        basickCycleChecks = normalizeBasickCycleChecks(backup.basickCycleChecks);
+      }
       if (backup.basickColumnRotation && typeof backup.basickColumnRotation === "object") basickColumnRotation = backup.basickColumnRotation;
       if (backup.barCycleRotation && typeof backup.barCycleRotation === "object") barCycleRotation = normalizeBarCycleRotation(backup.barCycleRotation);
       if (backup.modelEssayTitles && typeof backup.modelEssayTitles === "object") modelEssayTitles = backup.modelEssayTitles;
@@ -4154,21 +4169,37 @@ function basickLinkedInput(si, essay, answer) {
   return document.querySelector(`input[data-bar-cycle-check="${prefix}-${answer}"]`)
     || document.querySelector(`input[data-bar-cycle-check="essay-model-archive-${year}-${month==='Feb'?'february':'july'}-q${question}-${answer}"]`);
 }
+// Each essay has 18 independent cycle slots. Do not derive them from A/B or SR.
+const BASICK_CYCLE_COUNT = 18;
+function normalizeBasickCycleChecks(raw) {
+  const valid = {};
+  if (!raw || typeof raw !== "object") return valid;
+  for (const [key, entry] of Object.entries(raw)) {
+    if (!/^(?:[0-9]|1[01])-[1-6]-(?:[1-9]|1[0-8])$/.test(key)) continue;
+    if (typeof entry?.checked !== "boolean" || !Number.isFinite(entry.updatedAt) || entry.updatedAt < 0) continue;
+    valid[key] = {checked:entry.checked, updatedAt:entry.updatedAt};
+  }
+  return valid;
+}
+function mergeBasickCycleChecks(local, remote) {
+  const merged = normalizeBasickCycleChecks(local);
+  for (const [key, entry] of Object.entries(normalizeBasickCycleChecks(remote))) {
+    if (!merged[key] || entry.updatedAt > merged[key].updatedAt) merged[key] = entry;
+  }
+  return merged;
+}
 function updateBasickCount() {
   const el=document.getElementById("basick-answer-count");
   if (!el) return;
-  let count=0;
-  BASICK_DATES.forEach((row,si)=>row.forEach((_,ei)=>["a","b"].forEach(a=>{
-    const linked=basickLinkedInput(si,ei+1,a);
-    if (linked ? linked.checked : !!basickAnswers[`${si}-${ei+1}-${a}`]) count++;
-  })));
-  el.textContent=`${count} / 144 answers`;
+  const count=Object.values(basickCycleChecks).filter(entry=>entry.checked).length;
+  const total=BASICK_DATES.reduce((sum,row)=>sum+row.length,0)*BASICK_CYCLE_COUNT;
+  el.textContent=`${count.toLocaleString("en-US")} / ${total.toLocaleString("en-US")} reviews`;
 }
 function refreshBasickLinkedChecks() {
-  document.querySelectorAll("[data-basick-key]").forEach(box=>{
-    const [si,essay,a]=box.dataset.basickKey.split("-");
-    const linked=basickLinkedInput(Number(si),Number(essay),a);
-    box.checked=linked ? linked.checked : !!basickAnswers[box.dataset.basickKey];
+  // Kept as the archive renderer's compatibility hook, but the new review
+  // checkboxes must never inherit archive A/B checks.
+  document.querySelectorAll("[data-basick-cycle-key]").forEach(box=>{
+    box.checked=basickCycleChecks[box.dataset.basickCycleKey]?.checked===true;
   });
   updateBasickCount();
 }
@@ -4240,44 +4271,38 @@ function renderBasickTracker() {
     BASICK_DATES[si].forEach((date,ei)=>{
       const essay=ei+1, cell=document.createElement("td");
       cell.style.cssText="vertical-align:top;text-align:center;padding-top:5px;padding-bottom:5px";
-      const stack=document.createElement("div");
-      stack.style.cssText="display:grid;grid-template-rows:15px 17px 17px;justify-items:center;align-items:center;min-height:49px";
+      const stack=document.createElement("div"); stack.className="basick-cycle-stack";
       const dateEl=document.createElement("div");dateEl.className="basick-mini-date";dateEl.textContent=`${date} · Q${BASICK_QUESTIONS[si][ei]}`;
-      const pair=document.createElement("div");pair.className="basick-mini-pair";
-      ["a","b"].forEach(a=>{
-        const key=`${si}-${essay}-${a}`,label=document.createElement("label");
-        const box=document.createElement("input");box.type="checkbox";box.dataset.basickKey=key;
-        const linked=basickLinkedInput(si,essay,a);
-        box.checked=linked ? linked.checked : !!basickAnswers[key];
-        label.title=`${subject} ${date}, question ${BASICK_QUESTIONS[si][ei]}, answer ${a.toUpperCase()}${linked?" (linked to archive)":""}`;
+      const cycles=document.createElement("div"); cycles.className="basick-cycle-checks";
+      cycles.setAttribute("role","group");
+      cycles.setAttribute("aria-label",`${subject} · ${date} Q${BASICK_QUESTIONS[si][ei]} · 18 review cycles`);
+      for (let cycle=1;cycle<=BASICK_CYCLE_COUNT;cycle++) {
+        const key=`${si}-${essay}-${cycle}`;
+        const box=document.createElement("input"); box.type="checkbox"; box.dataset.basickCycleKey=key;
+        const label=`${subject} · ${date} Q${BASICK_QUESTIONS[si][ei]} · Cycle ${cycle}, week ${essay} · Answers A & B reviewed`;
+        box.title=label; box.setAttribute("aria-label",label);
+        box.checked=basickCycleChecks[key]?.checked===true;
         box.addEventListener("change",()=>{
-          if(box.checked)basickAnswers[key]=true;else delete basickAnswers[key];
-          const target=basickLinkedInput(si,essay,a);
-          if(target && target.checked!==box.checked){
-            target.checked=box.checked;
-            target.dispatchEvent(new Event("change",{bubbles:true}));
-          }
-          saveData();refreshBasickLinkedChecks();
+          // Retain explicit unchecked values to prevent an older cloud save
+          // from restoring a check the user has removed.
+          basickCycleChecks[key]={checked:box.checked,updatedAt:Math.max(Date.now(),(basickCycleChecks[key]?.updatedAt||0)+1)};
+          saveData(); updateBasickCount();
         });
-        label.append(box,document.createTextNode(a.toUpperCase()));pair.appendChild(label);
-      });
+        cycles.appendChild(box);
+      }
       const guidePath=basickGuidePath(date,BASICK_QUESTIONS[si][ei]);
-      // Reserve identical space in every essay cell so all dates, A/B checks,
-      // and guide controls stay aligned across the tracker.
-      const guideSlot=document.createElement("div");
-      guideSlot.style.cssText="height:17px;display:flex;align-items:center;justify-content:center;margin:0";
+      const controls=document.createElement("div"); controls.className="basick-cycle-actions";
       if (guidePath) {
         const guide=document.createElement("button");
         guide.type="button";
         guide.textContent="Guide";
         guide.className="guide-available";
         guide.title="Open existing combined Answers A and B study guide";
-        guide.style.cssText="font-size:10px;line-height:13px;padding:0 5px;min-height:15px;cursor:pointer;margin:0";
         guide.addEventListener("click",()=>openBasickGuide(guidePath,`${subject} · ${date} · Q${BASICK_QUESTIONS[si][ei]} · Answers A & B`));
-        guideSlot.appendChild(guide);
+        controls.appendChild(guide);
+        window.barosEssaySRButton?.(controls,subject,date,BASICK_QUESTIONS[si][ei]);
       }
-      stack.append(dateEl,pair,guideSlot);
-      if (guidePath) { stack.style.gridTemplateRows="15px 17px 17px auto"; window.barosEssaySRButton?.(stack,subject,date,BASICK_QUESTIONS[si][ei]); }
+      stack.append(dateEl,cycles,controls);
       cell.appendChild(stack);
       tr.appendChild(cell);
     });
